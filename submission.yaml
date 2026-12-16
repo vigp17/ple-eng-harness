@@ -18,7 +18,9 @@ env:
   ENABLE_PLANNER: "1"
   ENABLE_VERIFIER: "1"
   ENABLE_IMAGE_READ: "1"
-  # Phase time-budget & verification controls
-  PLAN_TIME_SHARE: "0.10"
-  VERIFY_TIME_SHARE: "0.22"
-  MAX_VERIFY_ROUNDS: "2"
+  # Phase time-budget, turn-cap & verification controls
+  PLAN_TIME_SHARE: "0.08"
+  VERIFY_TIME_SHARE: "0.18"
+  PLAN_MAX_TURNS: "12"
+  VERIFY_MAX_TURNS: "18"
+  MAX_VERIFY_ROUNDS: "1"

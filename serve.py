@@ -63,9 +63,11 @@ ENABLE_ENGINEERING_PROMPT = _env_flag("ENABLE_ENGINEERING_PROMPT", "1")
 ENABLE_PLANNER = _env_flag("ENABLE_PLANNER", "1")
 ENABLE_VERIFIER = _env_flag("ENABLE_VERIFIER", "1")
 ENABLE_IMAGE_READ = _env_flag("ENABLE_IMAGE_READ", "1")
-PLAN_TIME_SHARE = float(os.environ.get("PLAN_TIME_SHARE", "0.10"))
-VERIFY_TIME_SHARE = float(os.environ.get("VERIFY_TIME_SHARE", "0.22"))
-MAX_VERIFY_ROUNDS = int(os.environ.get("MAX_VERIFY_ROUNDS", "2"))
+PLAN_TIME_SHARE = float(os.environ.get("PLAN_TIME_SHARE", "0.08"))
+VERIFY_TIME_SHARE = float(os.environ.get("VERIFY_TIME_SHARE", "0.18"))
+MAX_VERIFY_ROUNDS = int(os.environ.get("MAX_VERIFY_ROUNDS", "1"))
+PLAN_MAX_TURNS = int(os.environ.get("PLAN_MAX_TURNS", "12"))
+VERIFY_MAX_TURNS = int(os.environ.get("VERIFY_MAX_TURNS", "18"))
 MIN_STEP_SEC = int(os.environ.get("MIN_STEP_SEC", "180"))
 MIN_MULTI_PHASE_SEC = int(os.environ.get("MIN_MULTI_PHASE_SEC", "900"))
 
@@ -775,10 +777,22 @@ class PhaseAgent:
     self.tool_counts: Counter[str] = Counter()
 
   async def run_prompt(
-      self, user_prompt: str, step_reserve_sec: float
+      self,
+      user_prompt: str,
+      step_reserve_sec: float,
+      max_turns: int | None = None,
+      subphase: str | None = None,
   ) -> str:
-    """Appends `user_prompt` and runs until completion or `step_reserve_sec`."""
+    """Appends `user_prompt` and runs until completion, turn cap, or deadline."""
     t0 = time.monotonic()
+    start_turns = self.turns
+    start_prompt = self.total_prompt_tokens
+    start_comp = self.total_completion_tokens
+    start_cached = self.total_cached_tokens
+    start_compactions = self.compactions
+    start_tools = Counter(self.tool_counts)
+    phase_label = subphase or self.phase
+
     self.messages.append({"role": "user", "content": user_prompt})
     left = self.session.time_left()
     self.finish_margin = (
@@ -791,10 +805,17 @@ class PhaseAgent:
     nudges, head = 0, ""
     answer = ""
     while True:
+      call_turns = self.turns - start_turns
+      if max_turns is not None and call_turns >= max_turns:
+        answer = await self.finish(
+            f"Turn budget ({max_turns} turns) reached for phase '{phase_label}'.",
+            reserve=max(0.0, effective_reserve - min(180.0, effective_reserve)),
+        )
+        break
       left = self.session.time_left()
       if left is not None and left < effective_reserve:
         answer = await self.finish(
-            f"Time budget reached for phase '{self.phase}'.",
+            f"Time budget reached for phase '{phase_label}'.",
             reserve=max(0.0, effective_reserve - min(180.0, effective_reserve)),
         )
         break
@@ -802,13 +823,13 @@ class PhaseAgent:
         reply = await self.complete(reserve=effective_reserve, head=head)
       except OutOfTime:
         answer = await self.finish(
-            f"Time budget reached for phase '{self.phase}' while retrying.",
+            f"Time budget reached for phase '{phase_label}' while retrying.",
             reserve=0.0,
         )
         break
       except CutOff:
         answer = await self.finish(
-            f"Time budget reached for phase '{self.phase}'.",
+            f"Time budget reached for phase '{phase_label}'.",
             reserve=max(0.0, effective_reserve - min(180.0, effective_reserve)),
         )
         break
@@ -878,17 +899,39 @@ class PhaseAgent:
         self.pending_images.clear()
 
       left = self.session.time_left()
+      note_parts = []
+      if max_turns is not None:
+        turns_left = max(0, max_turns - (self.turns - start_turns))
+        note_parts.append(f"{turns_left} turns left in {phase_label}")
       if left is not None:
         step_left_min = max(0, int((left - effective_reserve) // 60))
         total_left_min = max(0, int(left // 60))
+        note_parts.append(f"{step_left_min} min left in {phase_label}; {total_left_min} min total")
+      if note_parts:
         self.messages[-1]["content"] = self._append_note(
             self.messages[-1]["content"],
-            f"\n[{step_left_min} min left in {self.phase}; {total_left_min} min total]",
+            f"\n[{', '.join(note_parts)}]",
         )
       if self.prompt_tokens > self.compact_at():
         await self.compact()
 
-    await self.emit_telemetry(time.monotonic() - t0)
+    delta_tools = {
+        k: v - start_tools[k]
+        for k, v in self.tool_counts.items()
+        if v - start_tools[k] > 0
+    }
+    await self.emit_telemetry(
+        time.monotonic() - t0,
+        phase_override=phase_label,
+        extra={
+            "turns": self.turns - start_turns,
+            "prompt_tokens": self.total_prompt_tokens - start_prompt,
+            "completion_tokens": self.total_completion_tokens - start_comp,
+            "cached_tokens": self.total_cached_tokens - start_cached,
+            "compactions": self.compactions - start_compactions,
+            "tools": delta_tools,
+        },
+    )
     return answer
 
   @staticmethod
@@ -899,9 +942,14 @@ class PhaseAgent:
       return content + [{"type": "text", "text": note}]
     return content
 
-  async def emit_telemetry(self, elapsed_sec: float, extra: dict[str, Any] | None = None) -> None:
+  async def emit_telemetry(
+      self,
+      elapsed_sec: float,
+      phase_override: str | None = None,
+      extra: dict[str, Any] | None = None,
+  ) -> None:
     payload = {
-        "phase": self.phase,
+        "phase": phase_override or self.phase,
         "model": MODEL,
         "turns": self.turns,
         "prompt_tokens": self.total_prompt_tokens,
@@ -1512,13 +1560,14 @@ async def solve(session: taskbridge.Session) -> str:
     left = session.time_left()
     return left is None or (left - reserve_sec) >= MIN_STEP_SEC
 
-  # Phase 1: Read-Only Intake & Constraint Register.
+  # Phase 1: Bounded Read-Only Intake & Exhaustive File-Coverage Brief.
   plan = ""
   if run_planner:
     planner_sys = prompts.PLANNER_SYSTEM.format(
         workdir=session.workdir,
         mcp=registry.prompt_section,
         image_hint=image_hint,
+        max_turns=PLAN_MAX_TURNS,
     )
     planner = PhaseAgent(
         session,
@@ -1531,7 +1580,11 @@ async def solve(session: taskbridge.Session) -> str:
     )
     plan_reserve = reserve_for_share(1.0 - PLAN_TIME_SHARE)
     if has_time(plan_reserve):
-      plan = await planner.run_prompt(session.instruction, step_reserve_sec=plan_reserve)
+      plan = await planner.run_prompt(
+          session.instruction,
+          step_reserve_sec=plan_reserve,
+          max_turns=PLAN_MAX_TURNS,
+      )
       await session.log(f"[planner] plan chars={len(plan)}")
 
   # Phase 2: Engineering Execution Worker.
@@ -1557,21 +1610,26 @@ async def solve(session: taskbridge.Session) -> str:
   )
   worker_prompt = (
       f"{session.instruction}\n\n"
-      f"## Phase 1 Intake Plan & Hard-Constraint Register\n"
+      f"## Phase 1 Intake Brief & Exhaustive Constraint Checklist\n"
       f"(Verify against the actual files; correct anything inaccurate.)\n\n"
       f"{plan}"
       if plan
       else session.instruction
   )
   worker_reserve = reserve_for_share(VERIFY_TIME_SHARE) if run_verifier else float(FINISH_MARGIN_SEC)
-  summary = await worker.run_prompt(worker_prompt, step_reserve_sec=worker_reserve)
+  summary = await worker.run_prompt(
+      worker_prompt,
+      step_reserve_sec=worker_reserve,
+      subphase="worker_main",
+  )
 
-  # Phase 3: Independent Adversarial QA Verifier + Bounded Fix Rounds.
+  # Phase 3: Bounded Independent Consistency & EoR Verifier + Fix Rounds.
   if run_verifier:
     verifier_sys = prompts.VERIFIER_SYSTEM.format(
         workdir=session.workdir,
         mcp=registry.prompt_section,
         image_hint=image_hint,
+        max_turns=VERIFY_MAX_TURNS,
     )
     for round_idx in range(1, MAX_VERIFY_ROUNDS + 1):
       verify_reserve = reserve_for_share(VERIFY_TIME_SHARE / (round_idx + 1))
@@ -1589,11 +1647,13 @@ async def solve(session: taskbridge.Session) -> str:
       )
       review_prompt = (
           f"## Original Engineering Task\n{session.instruction}\n\n"
-          + (f"## Intake Constraint Register\n{plan}\n\n" if plan else "")
+          + (f"## Intake Constraint Checklist\n{plan}\n\n" if plan else "")
           + f"## Engineer's Delivery Summary\n{summary}"
       )
       verdict = await verifier.run_prompt(
-          review_prompt, step_reserve_sec=verify_reserve
+          review_prompt,
+          step_reserve_sec=verify_reserve,
+          max_turns=VERIFY_MAX_TURNS,
       )
       passed = _is_pass(verdict)
       await session.log(
@@ -1605,16 +1665,21 @@ async def solve(session: taskbridge.Session) -> str:
           f"An independent Engineer-of-Record QA reviewer (round {round_idx})"
           " audited your deliverables and found these concrete defects:\n\n"
           f"{verdict}\n\n"
-          "Verify each defect directly against the files/calculations, fix"
-          " every valid issue, re-verify the deliverables, and reply with your"
-          " updated engineering transmittal summary."
+          "Verify each defect directly against the source files and your master"
+          " Python model, fix every valid issue, regenerate affected deliverables"
+          " from your single-source-of-truth results, re-run your cross-deliverable"
+          " consistency audit, and reply with your updated engineering transmittal."
       )
       fix_reserve = (
           reserve_for_share(VERIFY_TIME_SHARE / (round_idx + 2))
           if round_idx < MAX_VERIFY_ROUNDS
           else float(FINISH_MARGIN_SEC)
       )
-      updated = await worker.run_prompt(fix_prompt, step_reserve_sec=fix_reserve)
+      updated = await worker.run_prompt(
+          fix_prompt,
+          step_reserve_sec=fix_reserve,
+          subphase=f"worker_fix_r{round_idx}",
+      )
       if updated:
         summary = updated
 
