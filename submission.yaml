@@ -12,13 +12,17 @@ serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   # Core model & context settings
   MAX_OUTPUT_TOKENS: "32000"
-  COMPACT_AT_TOKENS: "150000"
-  # Ablation flags (set all to "0" to match the custom-openai baseline)
+  COMPACT_AT_TOKENS: "170000"
+  # v3 Default: Warm-Cache Single-Context + Persistent Ledger + Pre-Exit QA Gate
+  # (Set all ENABLE_* to "0" for single-loop baseline; set PLANNER/VERIFIER to "1" for cold multi-phase ablation)
   ENABLE_ENGINEERING_PROMPT: "1"
-  ENABLE_PLANNER: "1"
-  ENABLE_VERIFIER: "1"
+  ENABLE_WARM_GATE: "1"
   ENABLE_IMAGE_READ: "1"
-  # Phase time-budget, turn-cap & verification controls
+  ENABLE_PLANNER: "0"
+  ENABLE_VERIFIER: "0"
+  # Bounded QA & phase controls
+  WARM_GATE_MAX_PASSES: "1"
+  WARM_GATE_MAX_TURNS: "25"
   PLAN_TIME_SHARE: "0.08"
   VERIFY_TIME_SHARE: "0.18"
   PLAN_MAX_TURNS: "12"

@@ -60,14 +60,17 @@ def _env_flag(name: str, default: str = "1") -> bool:
 
 
 ENABLE_ENGINEERING_PROMPT = _env_flag("ENABLE_ENGINEERING_PROMPT", "1")
-ENABLE_PLANNER = _env_flag("ENABLE_PLANNER", "1")
-ENABLE_VERIFIER = _env_flag("ENABLE_VERIFIER", "1")
+ENABLE_PLANNER = _env_flag("ENABLE_PLANNER", "0")
+ENABLE_VERIFIER = _env_flag("ENABLE_VERIFIER", "0")
+ENABLE_WARM_GATE = _env_flag("ENABLE_WARM_GATE", "1")
 ENABLE_IMAGE_READ = _env_flag("ENABLE_IMAGE_READ", "1")
 PLAN_TIME_SHARE = float(os.environ.get("PLAN_TIME_SHARE", "0.08"))
 VERIFY_TIME_SHARE = float(os.environ.get("VERIFY_TIME_SHARE", "0.18"))
 MAX_VERIFY_ROUNDS = int(os.environ.get("MAX_VERIFY_ROUNDS", "1"))
 PLAN_MAX_TURNS = int(os.environ.get("PLAN_MAX_TURNS", "12"))
 VERIFY_MAX_TURNS = int(os.environ.get("VERIFY_MAX_TURNS", "18"))
+WARM_GATE_MAX_PASSES = int(os.environ.get("WARM_GATE_MAX_PASSES", "1"))
+WARM_GATE_MAX_TURNS = int(os.environ.get("WARM_GATE_MAX_TURNS", "25"))
 MIN_STEP_SEC = int(os.environ.get("MIN_STEP_SEC", "180"))
 MIN_MULTI_PHASE_SEC = int(os.environ.get("MIN_MULTI_PHASE_SEC", "900"))
 
@@ -1533,17 +1536,18 @@ def _is_pass(verdict: str) -> bool:
 
 
 async def solve(session: taskbridge.Session) -> str:
-  """Orchestrates Intake Planner -> Engineering Worker -> Independent Verifier."""
+  """Orchestrates v3 Warm-Cache Single-Context (+ optional Planner/Verifier ablations)."""
   total_sec = session.time_left()
   use_multi_phase = total_sec is None or total_sec >= MIN_MULTI_PHASE_SEC
   run_planner = ENABLE_PLANNER and use_multi_phase
   run_verifier = ENABLE_VERIFIER and use_multi_phase and MAX_VERIFY_ROUNDS > 0
+  run_warm_gate = ENABLE_WARM_GATE and use_multi_phase and WARM_GATE_MAX_PASSES > 0
 
   print(
       f"task: workdir={session.workdir}, model={MODEL}, "
       f"mcp={len(session.mcp_servers)}, planner={run_planner}, "
-      f"verifier={run_verifier}, eng_prompt={ENABLE_ENGINEERING_PROMPT}, "
-      f"image_read={ENABLE_IMAGE_READ}",
+      f"verifier={run_verifier}, warm_gate={run_warm_gate}, "
+      f"eng_prompt={ENABLE_ENGINEERING_PROMPT}, image_read={ENABLE_IMAGE_READ}",
       file=sys.stderr,
   )
 
@@ -1622,6 +1626,26 @@ async def solve(session: taskbridge.Session) -> str:
       step_reserve_sec=worker_reserve,
       subphase="worker_main",
   )
+
+  # v3 Warm-Cache Pre-Exit Engineering QA Gate (runs in the SAME warm prefix-cached context).
+  if run_warm_gate:
+    for gate_idx in range(1, WARM_GATE_MAX_PASSES + 1):
+      if not has_time(float(FINISH_MARGIN_SEC)):
+        await session.log(f"[warm_gate] skipping pass {gate_idx}: insufficient time")
+        break
+      gate_prompt = prompts.WARM_GATE_PROMPT.format(
+          gate_pass=gate_idx,
+          max_passes=WARM_GATE_MAX_PASSES,
+          max_turns=WARM_GATE_MAX_TURNS,
+      )
+      updated = await worker.run_prompt(
+          gate_prompt,
+          step_reserve_sec=float(FINISH_MARGIN_SEC),
+          max_turns=WARM_GATE_MAX_TURNS,
+          subphase=f"warm_gate_r{gate_idx}",
+      )
+      if updated:
+        summary = updated
 
   # Phase 3: Bounded Independent Consistency & EoR Verifier + Fix Rounds.
   if run_verifier:
