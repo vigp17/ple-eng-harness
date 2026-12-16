@@ -1,0 +1,24 @@
+name: ple-eng-harness
+# Swap to any of the 11 Google-sponsored models (see ple/docs/models.md):
+#   google-cloud/gemini-4-neon | google-cloud/gemini-4-argon | google-cloud/gemini-4-carbon
+#   google-cloud/gemini-4-hydrogen | google-cloud/gemini-3.8-flash | google-cloud/gemini-3.1-pro-preview
+#   google-cloud/claude-opus-5-5 | google-cloud/gpt-oss-120b | google-cloud/glm-5.2
+#   google-cloud/gemma-4-26b | google-cloud/llama-4-maverick
+model_api: google-cloud/gemini-4-neon
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  # Core model & context settings
+  MAX_OUTPUT_TOKENS: "32000"
+  COMPACT_AT_TOKENS: "150000"
+  # Ablation flags (set all to "0" to match the custom-openai baseline)
+  ENABLE_ENGINEERING_PROMPT: "1"
+  ENABLE_PLANNER: "1"
+  ENABLE_VERIFIER: "1"
+  ENABLE_IMAGE_READ: "1"
+  # Phase time-budget & verification controls
+  PLAN_TIME_SHARE: "0.10"
+  VERIFY_TIME_SHARE: "0.22"
+  MAX_VERIFY_ROUNDS: "2"
