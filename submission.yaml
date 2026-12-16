@@ -4,7 +4,7 @@ name: ple-eng-harness
 #   google-cloud/gemini-4-hydrogen | google-cloud/gemini-3.8-flash | google-cloud/gemini-3.1-pro-preview
 #   google-cloud/claude-opus-5-5 | google-cloud/gpt-oss-120b | google-cloud/glm-5.2
 #   google-cloud/gemma-4-26b | google-cloud/llama-4-maverick
-model_api: google-cloud/gemini-4-neon
+model_api: google-cloud/gemini-4-carbon
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
