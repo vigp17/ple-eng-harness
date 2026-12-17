@@ -45,7 +45,22 @@ RESPONSES_ONLY = re.compile(
     r"/v1/responses|not supported.{0,80} in /v1/chat/completions"
 )
 CACHE_MARK = "claude" in MODEL.lower()
-COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
+
+
+def default_compact_at(model_name: str) -> int:
+  """Chooses a safe compaction threshold matched to the model's context window."""
+  m = model_name.lower()
+  if any(k in m for k in ("gpt-oss", "gemma", "llama")):
+    return 90_000
+  if any(k in m for k in ("gemini", "claude")):
+    return 250_000
+  return 170_000
+
+
+_raw_compact = os.environ.get("COMPACT_AT_TOKENS", "auto").strip().lower()
+COMPACT_AT_TOKENS = (
+    default_compact_at(MODEL) if _raw_compact in ("", "auto") else int(_raw_compact)
+)
 TOOL_RESULT_CHARS = 30_000
 DIRECT_MCP_CHARS = 40_000
 MAX_TOOLS = 128
@@ -97,6 +112,10 @@ PROMPT_RE = re.compile(
 )
 VISION_UNSUPPORTED = re.compile(
     r"image|vision|multimodal|image_url|content.*array|unsupported.*type",
+    re.I,
+)
+CONTROL_TOKEN_LEAK = re.compile(
+    r"<\|(?:channel|message|call|constrain|start|end|assistant|analysis|commentary)\|>",
     re.I,
 )
 MIN_OUTPUT = 1024
@@ -849,6 +868,28 @@ class PhaseAgent:
         self.session.final_message = text
 
       if not reply.calls:
+        if CONTROL_TOKEN_LEAK.search(reply.text or "") and nudges < 4:
+          # Open-weight models (e.g. gpt-oss-120b) occasionally leak raw
+          # harmony/chat-template tokens as plain text instead of tool_calls.
+          # Drop the corrupted assistant turn and nudge for a real tool call.
+          if self.messages and self.messages[-1].get("role") == "assistant":
+            self.messages.pop()
+          nudges += 1
+          await self.session.log(
+              f"[{phase_label}] control-token leakage detected (nudge {nudges});"
+              " retrying for valid tool call"
+          )
+          self.messages.append({
+              "role": "user",
+              "content": (
+                  "Your previous reply leaked raw control tokens (such as"
+                  " <|channel|> or <|message|>) instead of calling a tool."
+                  " Do not print control tags. Use the structured function-calling"
+                  " tools (bash, read_file, write_file, edit_file, or MCP tools)"
+                  " directly and continue executing the task."
+              ),
+          })
+          continue
         if visible(reply.text) and reply.finish == "length":
           nudges, head = 0, head + reply.text
           self.messages.append({

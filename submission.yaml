@@ -10,10 +10,10 @@ install: >-
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  # Core model & context settings
+  # Core model & context settings ("auto" adapts per model family: 90k gpt-oss/gemma, 170k glm, 250k gemini/claude)
   MAX_OUTPUT_TOKENS: "32000"
-  COMPACT_AT_TOKENS: "170000"
-  # v3 Default: Warm-Cache Single-Context + Persistent Ledger + Pre-Exit QA Gate
+  COMPACT_AT_TOKENS: "auto"
+  # v4 Default: Warm-Cache Single-Context + Persistent Ledger + Hard-Gate QA + Vision Allowlist + Control-Token Guard
   # (Set all ENABLE_* to "0" for single-loop baseline; set PLANNER/VERIFIER to "1" for cold multi-phase ablation)
   ENABLE_ENGINEERING_PROMPT: "1"
   ENABLE_WARM_GATE: "1"
