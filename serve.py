@@ -63,7 +63,9 @@ ENABLE_ENGINEERING_PROMPT = _env_flag("ENABLE_ENGINEERING_PROMPT", "1")
 ENABLE_PLANNER = _env_flag("ENABLE_PLANNER", "0")
 ENABLE_VERIFIER = _env_flag("ENABLE_VERIFIER", "0")
 ENABLE_WARM_GATE = _env_flag("ENABLE_WARM_GATE", "1")
-ENABLE_IMAGE_READ = _env_flag("ENABLE_IMAGE_READ", "1")
+VISION_MODELS = ("gemini", "claude", "gpt-4", "gpt-5", "gpt-6")
+MODEL_SUPPORTS_VISION = any(m in MODEL.lower() for m in VISION_MODELS)
+ENABLE_IMAGE_READ = _env_flag("ENABLE_IMAGE_READ", "1") and MODEL_SUPPORTS_VISION
 PLAN_TIME_SHARE = float(os.environ.get("PLAN_TIME_SHARE", "0.08"))
 VERIFY_TIME_SHARE = float(os.environ.get("VERIFY_TIME_SHARE", "0.18"))
 MAX_VERIFY_ROUNDS = int(os.environ.get("MAX_VERIFY_ROUNDS", "1"))
@@ -767,7 +769,8 @@ class PhaseAgent:
     self.context_window: int | None = None
     self.max_output = self.output_ceiling
     self.token_limit = "max_completion_tokens"
-    self.effort = {"reasoning_effort": EFFORT}
+    self.base_effort = {"reasoning_effort": EFFORT}
+    self.effort = dict(self.base_effort)
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
 
@@ -857,20 +860,47 @@ class PhaseAgent:
               ),
           })
           continue
-        if visible(reply.text) or nudges >= 2:
+        if visible(reply.text) or nudges >= 3:
           answer = text or (self.session.final_message if self.record_final else "")
           break
         nudges += 1
-        self.messages.append({
-            "role": "user",
-            "content": (
-                "Continue the task; when this phase is complete, reply with"
-                " your final answer."
-            ),
-        })
+        if reply.finish == "length":
+          # Model spent all output tokens on hidden reasoning without emitting
+          # text or a tool call. Strip any images and step down reasoning effort
+          # temporarily so the next turn produces a concrete tool call/answer.
+          strip_images_from_messages(self.messages)
+          if self.effort:
+            self.effort = (
+                {"reasoning_effort": "medium"}
+                if nudges == 1
+                else {"reasoning_effort": "low"}
+            )
+          await self.session.log(
+              f"[{phase_label}] silent-reasoning cap hit (nudge {nudges}); "
+              f"stepping reasoning_effort -> {self.effort.get('reasoning_effort', 'none')}"
+          )
+          self.messages.append({
+              "role": "user",
+              "content": (
+                  "Your hidden reasoning hit the output token limit before"
+                  " producing a tool call or visible answer. Keep your thinking"
+                  " brief and immediately make ONE concrete tool call or write"
+                  " your deliverable now."
+              ),
+          })
+        else:
+          self.messages.append({
+              "role": "user",
+              "content": (
+                  "Continue the task; when this phase is complete, reply with"
+                  " your final answer."
+              ),
+          })
         continue
 
       nudges, head = 0, ""
+      if self.effort != self.base_effort:
+        self.effort = dict(self.base_effort)
       self.pending_images.clear()
       for call, args in zip(reply.calls.values(), arguments):
         self.tool_counts[call["name"]] += 1
@@ -1078,6 +1108,7 @@ class PhaseAgent:
     if not self.effort or not re.search(r"reasoning[._]effort", error):
       return False
     self.effort = {}
+    self.base_effort = {}
     return True
 
   def shrink_output(self, error: str) -> bool:
