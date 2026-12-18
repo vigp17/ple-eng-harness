@@ -1,0 +1,315 @@
+{
+  "project": {
+    "project": "Desert Sage Ranch \u2014 Phase 3",
+    "job_no": "2201-03",
+    "improvement_plans": "IP-26-100288",
+    "final_map": "FM-26-100290",
+    "tentative_map": "TM-22-500041",
+    "pm": "Max Braddock, Sundial Engineering & Survey (NV COA #C-3874)",
+    "client": "Callaway Land Partners (Garrett Nokes, VP Land Development)",
+    "landscape_architect": "Bea Cortland, PLA \u2014 NV LA #742, Ocotillo Landscape Studio",
+    "ccpw_reviewer": "Dale Yeoman, PE (NV PE #17832), CCPW Development Review",
+    "comprehensive_planning": "Odette Marchetti, Principal Planner",
+    "tracker_anchor_date": "10/31/2026",
+    "memo_date": "10/31/2026",
+    "first_submittal": "08/21/2026",
+    "ccpw_comment_letter": "10/09/2026"
+  },
+  "comment_L4": {
+    "source": "Correspondence/Agency/CC-PW_1stReview_Comments_10092026.pdf",
+    "class": "General (binding)",
+    "text": "Street frontage planting shall meet the Title 30 ch. 30.64 standard of one (1) tree per twenty (20) linear feet of street frontage. Based on 4,160 linear feet of frontage, 208 trees are required; 58 trees are shown. Provide revised planting plan and a revised annual irrigation demand with the resubmittal.",
+    "deliverables_required": [
+      "Revised planting plan (street frontages)",
+      "Revised annual irrigation demand"
+    ]
+  },
+  "standard": {
+    "guidance": "CP-PW-GM-2025-04 (March 2025) \u2014 Shade and Canopy Guidance for New Residential Development",
+    "binding_clause": "Clark County Code Title 30, Chapter 30.64, sec. 30.64.030(k): large canopy 1/30 lf; medium canopy 1/20 lf; small canopy 1/10 lf.",
+    "applicable_class": "medium canopy (streetscape palette) -> 1 tree per 20 lf",
+    "shade_coverage_target": "30% of streetscape area at 15-year canopy (applied IN ADDITION to numerical standard)",
+    "shade_coverage_exhibit": "Shade Coverage Exhibit showing each tree's 15-yr canopy circle overlaid on streetscape area",
+    "alternative_standards": "sec. 30.64.050 \u2014 alternative tree standards where site conditions warrant (overhead utility, sight-distance, subsurface/utility-easement, narrow/irregular frontage); subject to Comprehensive Planning approval",
+    "rounding": "Fractional lengths rounded up to nearest whole tree; each frontage summed."
+  },
+  "tree_count": {
+    "frontage_segments_lf": {
+      "Windmill_Ln_Phase3_south_frontage": 2560,
+      "Interior_collector_both_sides": 1180,
+      "Rainbow_Blvd_entry_frontage": 420,
+      "TOTAL": 4160
+    },
+    "trees_shown": {
+      "Windmill_Ln": 34,
+      "Interior_collector": 16,
+      "Rainbow_Blvd": 8,
+      "TOTAL": 58
+    },
+    "trees_required_at_1_per_20lf": {
+      "Windmill_Ln": 128,
+      "Interior_collector": 59,
+      "Rainbow_Blvd": 21,
+      "TOTAL": 208
+    },
+    "delta_to_add": {
+      "Windmill_Ln": 94,
+      "Interior_collector": 43,
+      "Rainbow_Blvd": 13,
+      "TOTAL": 150
+    },
+    "species_shown_street": {
+      "CHL_Desert_Willow": 18,
+      "PAR_Palo_Verde": 22,
+      "PBR_Mesquite": 18,
+      "subtotal": 58
+    },
+    "entry_accent_PIE_Sheet_L4": 6,
+    "park_shade_ULP_Sheet_L3": 10,
+    "trees_total_shown_all": 74,
+    "trees_total_revised_all": 224,
+    "note": "Comment L-4 (street frontage) lives on Sheet L-2 (streetscape) and the L-1 plant schedule. Sheet L-4 is the ENTRY MONUMENT (6 PIE accent trees, no street trees) \u2014 do not confuse comment L-4 with sheet L-4."
+  },
+  "irrigation_demand": {
+    "rate_table": {
+      "spray_turf": "5.5 ft/yr",
+      "drip_desert_planting": "1.0 ft/yr",
+      "drip_trees": "2000 gal/tree/yr"
+    },
+    "current_08_15_2026": {
+      "trees_count": 74,
+      "trees_gal_yr": 148000,
+      "trees_acft_yr": 0.454,
+      "turf_acft_yr": 2.32,
+      "drip_acft_yr": 0.51,
+      "TOTAL_acft_yr": 3.28
+    },
+    "revised_L4_street_trees_only": {
+      "trees_count": 224,
+      "trees_gal_yr": 448000,
+      "trees_acft_yr": 1.375,
+      "turf_acft_yr": 2.32,
+      "drip_acft_yr": 0.51,
+      "TOTAL_acft_yr": 4.2,
+      "delta_trees_acft_yr": 0.921,
+      "delta_TOTAL_acft_yr": 0.92
+    },
+    "note": "Revised annual irrigation demand is an L-4 deliverable. Figures above hold the turf and drip footprints constant; Bea's 10/30/2026 'modified park palette' may also move the turf/drip components and must be reflected in the reissued Irrigation Demand Worksheet and Water Budget (HZ-3)."
+  },
+  "cost_impact": {
+    "current_engineers_estimate_dated": "10/10/2026 (sealed J.R. Kessler, PE NV #14203)",
+    "current_grand_total_usd": 5357000,
+    "current_landscape_section6_usd": 389340,
+    "current_24box_tree_count_in_estimate": 64,
+    "current_drip_emitter_assemblies_in_estimate": 750,
+    "L4_delta_street_trees": 150,
+    "L4_delta_tree_cost_usd": 72750.0,
+    "L4_delta_emitter_cost_usd": 1875.0,
+    "L4_delta_root_barrier_cost_usd": null,
+    "L4_subtotal_delta_usd": 74625.0,
+    "revised_construction_subtotal_usd": 4931190.75,
+    "revised_grand_total_raw_usd": 5431190.75,
+    "revised_grand_total_rounded_usd": 5432000,
+    "note": "Item 7.09 @ $485/EA (24\" box) per Unit Cost Schedule note (b): street-frontage trees priced at the 24-inch box minimum. Item 7.42 @ $12.50/EA = one point-source drip emitter assembly per tree (Detail 4, Sheet L-1). Root barriers (Detail 6) are required at street trees adjacent to a walk but have NO published unit price in the CC Unit Cost Schedule \u2014 to be quantified by Sundial and added as a non-schedule line with backup. Estimate must be reissued per Advisory A-6."
+  },
+  "turf_risk": {
+    "park_turf_area_sf": 18400,
+    "park_turf_as_described": "passive-use turf lawn with perimeter walking path and shaded bench seating (Sheet L-3 notes)",
+    "playground_amenities_status": "VE'd OUT (slides, swings, climbing structures removed per 07/28/2026 Max email + meeting notes)",
+    "counsel_memo": "Adrienne Vogel, Esq. (Vogel & Marsh LLP), 10/20/2026: claims the nonfunctional turf prohibition does not apply to any portion of Phase 3 (incl. common-area park) because the subdivision is zoned/mapped single-family residential.",
+    "snwa_bulletin": "WRC-2024-07 (Q4 2024), Nonfunctional Turf Prohibition / Functional Turf Definitions",
+    "snwa_carveout_rule": "Single-family carve-out is LOT-BASED, NOT PROJECT-BASED. HOA-owned common-area park parcels are OUTSIDE the carve-out and remain subject to the prohibition even within single-family-zoned subdivisions.",
+    "functional_categories": {
+      "playground_turf_3_1": "Requires a designated play area WITH INSTALLED playground amenities (slides, swings, climbing structures). 'A designated play area lacking installed playground amenities does not qualify... regardless of the sign or plan label attached.' Installation must be complete on/before 12/31/2026. -> Phase 3 park does NOT qualify (amenities VE'd out).",
+      "athletic_field_turf_3_2": ">=1,500 contiguous sf, shortest dimension >=30 ft, ORGANIZED athletic use. 'General passive lawn use... do not satisfy.' -> Phase 3 passive lawn does NOT qualify."
+    },
+    "classification": "18,400 sf park turf is NONFUNCTIONAL under WRC-2024-07 (no installed amenities; passive use).",
+    "compliance_deadline": "12/31/2026 (conversion of nonfunctional turf)",
+    "conflict": "Counsel's project-based exemption reading conflicts with the SNWA lot-based carve-out rule.",
+    "estimate_exposure": "Item 7.16 carries 18,400 sf as functional turf sod @ $2.15 = $39,560. Unit Cost Schedule note (a): 'nonfunctional turf shall not be included in the engineer's estimate for bonding.' -> estimate line is at risk.",
+    "hoa_letter": "Ruthann Meeker (Sagebrook/HOA), 10/17/2026: asks whether Phase 3 park will include the same playground amenities as Phase 1/2; a group of homeowners will attend the 11/18 TAB public comment to address the Phase 3 park treatment.",
+    "ccpw_comments": {
+      "L-2": "turf classification analysis + tabulation required",
+      "L-3": "compliance note must cite the code standard and address functional turf classification per Title 30 sec. 30.64.030(j)"
+    }
+  },
+  "a3_tab_gate": {
+    "advisory_A-3": "'Review applicable conditions of approval before resubmitting landscape revisions. Any revision that materially changes the approved plan character may require additional process steps before plan approval can proceed. Coordinate with Comprehensive Planning ahead of the resubmittal.'",
+    "outstanding_item_9": {
+      "owner": "Max Braddock",
+      "target": "11/10/2026",
+      "text": "Decision on whether landscape resubmittal materially changes character of Parcel A (Advisory A-3); coordinate with Comprehensive Planning."
+    },
+    "material_change_argument_for_L4": "Street tree count rises 58->208 (+150, 3.6x). Arguably a material change to streetscape character.",
+    "counter_argument": "The 1-tree-per-20-lf standard was ALWAYS applicable (Phase 1/2 approved package used the same standard). The Phase 3 sheets UNDER-counted (58 vs 208). Adding trees to meet a binding code standard is a COMPLIANCE CORRECTION, not a discretionary change to approved character.",
+    "tab_calendar": {
+      "11_18_2026_TAB_application_cutoff": "10/28/2026 (21 days prior) \u2014 ALREADY PASSED as of 10/31",
+      "12_16_2026_TAB_application_cutoff": "11/25/2026",
+      "implication": "If Comprehensive Planning determines the landscape revisions trigger a design-review/TAB item, the 11/18 TAB cannot be made (cutoff passed); next TAB is 12/16/2026, which BLOWS the 11/30 resubmittal AND the 12/18 recordation target."
+    },
+    "gate_status": "NOT YET CLEARED \u2014 written determination from O. Marchetti required before 11/30."
+  },
+  "tracker_status": {
+    "anchor_date": "10/31/2026",
+    "internal_target_all_responses": "11/22/2026",
+    "resubmittal_target": "11/30/2026",
+    "recordation_target": "12/18/2026",
+    "L_comments": {
+      "L-1": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "In progress",
+        "text": "L-1 through L-4 sealed by landscape architect of record at resubmittal (seal blocks currently unsigned)."
+      },
+      "L-2": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "Pending client",
+        "text": "Turf classification for Parcel A per Title 30 sec. 30.64.030(j); functional turf tabulation. Conversion plan for nonfunctional turf against 12/31/2026. Awaiting client direction on park amenities scope."
+      },
+      "L-3": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "Pending client",
+        "text": "Revise compliance note on L-1 to cite applicable code standard and address functional turf classification of Title 30 sec. 30.64.030(j)."
+      },
+      "L-4": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "Open",
+        "text": "Street frontage planting revised to 1 tree per 20 lf. 4,160 lf frontage, 208 required against 58 shown. Revised planting plan + revised annual irrigation demand due with resubmittal."
+      },
+      "L-5": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "In progress",
+        "text": "Streetscape sections on L-2 \u2014 dimension setback of planting from face of curb; confirm no turf within 10 ft of street/curb."
+      },
+      "L-6": {
+        "owner": "Bea Cortland, PLA",
+        "due": "11/22/2026",
+        "status": "In progress",
+        "text": "Reconcile L-1 plant schedule quantities with graphic count on L-2 and L-3."
+      }
+    },
+    "tracker_currency_note": "Tracker logs L-4 as 'Open' (not 'In progress'), but the 10/30/2026 weekly meeting records that Bea has presented the revised approach and committed to deliver final revised L-1\u2013L-4 by 11/04. Tracker status for L-4 is stale and must be updated to 'In progress' with the 11/04 delivery date.",
+    "outstanding_items_relevant": {
+      "3": {
+        "item": "Client direction on Parcel A park amenities (drives L-2, L-3)",
+        "owner": "MB / Callaway",
+        "target": "11/07/2026"
+      },
+      "4": {
+        "item": "Revised compliance note on L-1 \u2014 coordinate with Callaway counsel",
+        "owner": "Bea Cortland, PLA",
+        "target": "11/13/2026"
+      },
+      "9": {
+        "item": "Enterprise TAB / A-3 material-change determination \u2014 coordinate with Comprehensive Planning",
+        "owner": "Max Braddock",
+        "target": "11/10/2026"
+      }
+    }
+  },
+  "meeting_status": {
+    "10_16_2026": "Bea walked L-4 against the 1-per-20-lf standard; Ocotillo to produce revised plant schedule + irrigation demand comparison. Action: deliver revised L-1\u2013L-4 + water budget by 10/23.",
+    "10_23_2026": "Action: Bea finalize revised landscape sheets + water budget by 10/30.",
+    "10_30_2026": "Bea presented the revised approach: additional trees on street frontages, modified planting palette in the common-area park, revised water budget. Sundial to finalize the demand comparison. Bea confirmed her sheets will be to Sundial by mid-week. Action: Bea deliver final revised L-1\u2013L-4 by 11/04."
+  },
+  "constraint_register": [
+    {
+      "id": "G-L4-1",
+      "family": "Code/geometric",
+      "constraint": "Street frontage trees = 1 per 20 lf (Title 30 sec. 30.64.030(k), medium canopy); 208 required on 4,160 lf.",
+      "required_value": 208,
+      "current": 58,
+      "status": "FAIL \u2014 revision in progress (Bea, due 11/04)"
+    },
+    {
+      "id": "G-L4-2",
+      "family": "Code/geometric",
+      "constraint": "L-1 plant schedule quantities must equal graphic count on L-2/L-3 (comment L-6).",
+      "required_value": "schedule == graphic",
+      "current": "mismatch (58 vs planting)",
+      "status": "FAIL \u2014 resolved together with L-4"
+    },
+    {
+      "id": "G-L4-3",
+      "family": "Geometric/detail",
+      "constraint": "Streetscape sections on L-2 dimension planting setback from face of curb; no turf within 10 ft of street/curb (comment L-5).",
+      "required_value": "dimensioned sections",
+      "current": "undimensioned",
+      "status": "FAIL \u2014 part of Bea's L-2 revision"
+    },
+    {
+      "id": "G-L4-4",
+      "family": "Sealing/format",
+      "constraint": "L-1 through L-4 sealed by landscape architect of record (comment L-1).",
+      "required_value": "signed/sealed",
+      "current": "unsigned seal blocks",
+      "status": "FAIL \u2014 Bea to seal at resubmittal"
+    },
+    {
+      "id": "G-L4-5",
+      "family": "Irrigation/calc",
+      "constraint": "Revised annual irrigation demand reflecting 208 street trees (comment L-4).",
+      "required_value": "reissued worksheet + water budget",
+      "current": "08/15/2026 worksheet shows 58",
+      "status": "FAIL \u2014 Bea/Sundial to reissue"
+    },
+    {
+      "id": "G-L4-6",
+      "family": "Process/agency",
+      "constraint": "Advisory A-3: no material-change additional process triggered (written Comprehensive Planning determination).",
+      "required_value": "written determination from O. Marchetti (Comprehensive Planning) that no material-change process is triggered",
+      "current": "not yet requested/cleared",
+      "status": "FAIL \u2014 THE HARD GATE (target 11/10)"
+    },
+    {
+      "id": "G-L4-7",
+      "family": "Turf/classification",
+      "constraint": "L-2 turf classification + L-3 compliance note cite code standard; reconcile with SNWA WRC-2024-07.",
+      "required_value": "functional classification or conversion plan + revised note",
+      "current": "counsel memo conflicts with SNWA bulletin",
+      "status": "FAIL \u2014 unresolved (target 11/07/11/13)"
+    },
+    {
+      "id": "G-L4-8",
+      "family": "Cost/bond",
+      "constraint": "Current itemized engineer's estimate at resubmittal (Advisory A-6); +150 trees + emitters + root barriers in bond basis.",
+      "required_value": "reissued estimate",
+      "current": "10/10/2026 estimate shows 64 trees",
+      "status": "FAIL \u2014 Sundial (J. Kessler, PE) to reissue"
+    },
+    {
+      "id": "G-L4-9",
+      "family": "Utility/geometric",
+      "constraint": "No street tree within a dedicated utility easement without written utility permission (L-1 Note 12); north-boundary joint trench/easement may constrain Windmill Ln. frontage.",
+      "required_value": "tree pits clear of easements OR utility written permission OR Alternative Standards (sec. 30.64.050)",
+      "current": "unverified at 208 count",
+      "status": "FAIL \u2014 Bea/Sundial to verify; may force Alternative Standards (adds process)"
+    },
+    {
+      "id": "G-L4-10",
+      "family": "Schedule",
+      "constraint": "Internal target all responses 11/22; QC + principal review + transmittal assembly; resubmittal 11/30.",
+      "required_value": "11/22 internal -> 11/30 resubmittal",
+      "current": "on track IF Bea delivers 11/04 AND A-3 clears 11/10",
+      "status": "CONDITIONAL"
+    }
+  ],
+  "commitment_answer": {
+    "can_commit_to_11_30_on_L4": "CONDITIONALLY YES \u2014 the L-4 drafting is on track (Bea deliver ~11/04; internal target 11/22).",
+    "hard_condition": "CANNOT make a clean, unconditional commitment until the Advisory A-3 / TAB material-change determination is cleared IN WRITING by Comprehensive Planning (O. Marchetti) by ~11/10. If a TAB/design-review item is triggered, the 10/28 cutoff for the 11/18 TAB has already passed and the next TAB is 12/16/2026 \u2014 which loses both the 11/30 resubmittal and the 12/18 recordation target.",
+    "prerequisites_first": [
+      "1. Obtain written A-3/TAB determination from Comprehensive Planning (O. Marchetti) by 11/10 \u2014 position: L-4 is a compliance correction to a binding standard, not a material character change. (Outstanding #9) \u2014 THE GATE.",
+      "2. Bea delivers revised L-1\u2013L-4 (planting plan + schedule + dimensioned streetscape sections) + revised irrigation demand worksheet + water budget by 11/04. (Closes L-4, L-5, L-6.)",
+      "3. Bea seals L-1\u2013L-4. (Closes L-1.)",
+      "4. Resolve turf classification (L-2) + compliance note (L-3) on the merits, reconciled with SNWA WRC-2024-07; do NOT adopt counsel's project-based exemption uncritically. Client amenity direction by 11/07 (Outstanding #3); compliance-note wording with counsel by 11/13 (Outstanding #4).",
+      "5. Verify the 208 tree pits clear all dedicated utility easements / north-boundary joint trench (L-1 Note 12); if not, secure utility written permission or file an Alternative Standards request (sec. 30.64.050) \u2014 the latter adds process and threatens 11/30.",
+      "6. Reissue the engineer's estimate for +150 trees (+$72,750 item 7.09 + $1,875 item 7.42 + root barriers to be quantified, no published unit price) and reconcile the turf line per Unit Cost Schedule note (a). (Advisory A-6; affects bond basis.)",
+      "7. Update the resubmittal tracker: move L-4 from 'Open' to 'In progress' with the 11/04 delivery date; carry the L-2/L-3 and A-3 dependencies.",
+      "8. Run internal QC + principal review + transmittal assembly against the 11/22 internal target; resubmit 11/30."
+    ]
+  }
+}
