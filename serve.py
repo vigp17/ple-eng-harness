@@ -4,17 +4,22 @@
 """Modular Engineering Agent Harness for Physical-Engineering's Last Exam (PLE).
 
 Built on the PLE custom-openai streaming/MCP/compaction engine and extended with
-ablation-controlled engineering phases:
+ablation-controlled engineering phases.
+
+Default v4 (`ENABLE_WARM_GATE=1`, `ENABLE_PLANNER=0`, `ENABLE_VERIFIER=0`,
+`MAX_VERIFY_ROUNDS=1`): warm-cache single-context execution, persistent ledger,
+and hard-gate QA. Optional cold ablations:
   1. Phase 1 (ENABLE_PLANNER=1): Read-only Intake & Constraint Register.
   2. Phase 2 (ENABLE_ENGINEERING_PROMPT=1, ENABLE_IMAGE_READ=1): Code-first
      engineering execution loop with MCP tools and optional multimodal image
      inspection for rendered PDF drawings/CAD/plots.
-  3. Phase 3 (ENABLE_VERIFIER=1, MAX_VERIFY_ROUNDS=2): Independent fresh-context
-     Engineer-of-Record QA verifier with bounded worker fix rounds.
+  3. Phase 3 (ENABLE_VERIFIER=1, MAX_VERIFY_ROUNDS from env, default 1):
+     Independent fresh-context Engineer-of-Record QA verifier with bounded
+     worker fix rounds.
 
 Setting ENABLE_PLANNER=0, ENABLE_VERIFIER=0, ENABLE_ENGINEERING_PROMPT=0,
-ENABLE_IMAGE_READ=0 reproduces the single-loop custom-openai baseline for
-controlled ablations.
+ENABLE_IMAGE_READ=0, ENABLE_WARM_GATE=0 reproduces the single-loop
+custom-openai baseline for controlled ablations.
 """
 
 from __future__ import annotations
@@ -37,9 +42,33 @@ import taskbridge
 
 MODEL = os.environ.get("MODEL_NAME", "")
 MAX_EFFORT_MODELS = ("claude", "glm", "gpt-6", "deepseek-v4")
-EFFORT = os.environ.get("REASONING_EFFORT") or (
-    "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
-)
+# Gemini 4 models that advertise `xhigh` reasoning (PLE kit: helium/neon/hydrogen).
+XHIGH_EFFORT_MODELS = ("gemini-helium", "gemini-4-neon", "gemini-4-hydrogen")
+
+
+def resolve_reasoning_effort(
+    model: str,
+    env_value: str | None = None,
+) -> str:
+  """Resolve `reasoning_effort` from `REASONING_EFFORT` or a model-family default.
+
+  A non-blank env override always wins (so `REASONING_EFFORT=xhigh` works for
+  any model). Otherwise: `max` for Claude / GLM / GPT-6 / DeepSeek-V4; `xhigh`
+  for Gemini Helium / Neon / Hydrogen; `high` for remaining Gemini and others.
+  """
+  raw = os.environ.get("REASONING_EFFORT", "") if env_value is None else env_value
+  override = (raw or "").strip()
+  if override:
+    return override
+  m = model.lower()
+  if any(k in m for k in MAX_EFFORT_MODELS):
+    return "max"
+  if any(k in m for k in XHIGH_EFFORT_MODELS):
+    return "xhigh"
+  return "high"
+
+
+EFFORT = resolve_reasoning_effort(MODEL)
 RESPONSES_MODELS = ("gpt-6",)
 RESPONSES_ONLY = re.compile(
     r"/v1/responses|not supported.{0,80} in /v1/chat/completions"
@@ -1603,12 +1632,15 @@ class PhaseAgent:
 
 
 def _is_pass(verdict: str) -> bool:
+  """True only for an explicit PASS token; empty/blank verdicts are not a pass."""
+  if not verdict:
+    return False
   cleaned = verdict.strip("*_`#. \r\n\t").upper()
-  return cleaned in ("", "PASS")
+  return cleaned == "PASS"
 
 
 async def solve(session: taskbridge.Session) -> str:
-  """Orchestrates v3 Warm-Cache Single-Context (+ optional Planner/Verifier ablations)."""
+  """Orchestrates v4 Warm-Cache Single-Context (+ optional Planner/Verifier ablations)."""
   total_sec = session.time_left()
   use_multi_phase = total_sec is None or total_sec >= MIN_MULTI_PHASE_SEC
   run_planner = ENABLE_PLANNER and use_multi_phase
@@ -1699,7 +1731,7 @@ async def solve(session: taskbridge.Session) -> str:
       subphase="worker_main",
   )
 
-  # v3 Warm-Cache Pre-Exit Engineering QA Gate (runs in the SAME warm prefix-cached context).
+  # v4 Warm-Cache Pre-Exit Engineering QA Gate (runs in the SAME warm prefix-cached context).
   if run_warm_gate:
     for gate_idx in range(1, WARM_GATE_MAX_PASSES + 1):
       if not has_time(float(FINISH_MARGIN_SEC)):

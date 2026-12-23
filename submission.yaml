@@ -1,9 +1,12 @@
 name: ple-eng-harness
-# Swap to any of the 11 Google-sponsored models (see ple/docs/models.md):
-#   google-cloud/gemini-4-neon | google-cloud/gemini-4-argon | google-cloud/gemini-4-carbon
-#   google-cloud/gemini-4-hydrogen | google-cloud/gemini-3.8-flash | google-cloud/gemini-3.1-pro-preview
+# Swap to any of the Google-sponsored models (see ple/docs/models.md), including:
+#   google-cloud/gemini-helium | google-cloud/gemini-4-neon | google-cloud/gemini-4-argon
+#   google-cloud/gemini-4-carbon | google-cloud/gemini-4-hydrogen
+#   google-cloud/gemini-3.8-flash | google-cloud/gemini-3.1-pro-preview
 #   google-cloud/claude-opus-5-5 | google-cloud/gpt-oss-120b | google-cloud/glm-5.2
 #   google-cloud/gemma-4-26b | google-cloud/llama-4-maverick
+# Optional env: REASONING_EFFORT=xhigh (helium / neon / hydrogen default to xhigh;
+# claude/glm/gpt-6/deepseek-v4 default to max; other Gemini default to high).
 model_api: google-cloud/glm-5.2
 install: >-
   uv venv --python 3.12 /opt/harness/venv
