@@ -151,6 +151,66 @@ class PromptAndConfigInvariantTests(unittest.TestCase):
       with self.subTest(needle=needle):
         self.assertIn(needle, blob)
 
+  def test_feasibility_first_constraint_extraction(self):
+    worker = prompts.ENGINEERING_WORKER_SYSTEM
+    for needle in (
+        "/tmp/work/ledger.json",
+        "source_file",
+        "revision-override",
+        "governing limit",
+        "load/operating scenarios",
+        "margin >= 0",
+        "feasibility-first",
+        "100% of extracted hard constraints",
+        "/tmp/work/solve.py",
+        "Never silently drop",
+    ):
+      with self.subTest(needle=needle):
+        self.assertIn(needle, worker)
+
+  def test_warm_gate_reparses_deliverables_and_checks_units(self):
+    gate = prompts.WARM_GATE_PROMPT
+    for needle in (
+        "file-existence checks are not enough",
+        "re-open and re-parse",
+        "openpyxl",
+        "pandas",
+        "pypdf",
+        "pdftotext",
+        "ezdxf",
+        "ifcopenshell",
+        "/tmp/work/master_results.json",
+        "IfcSIUnit",
+        "bounding boxes",
+        "1000",
+        "sheets/columns/registers",
+    ):
+      with self.subTest(needle=needle):
+        self.assertIn(needle, gate)
+
+  def test_conditional_inspect_image_guidance(self):
+    for blob in (prompts.ENGINEERING_WORKER_SYSTEM, prompts.WARM_GATE_PROMPT):
+      with self.subTest(prompt=blob[:40]):
+        self.assertIn("when `inspect_image` is available", blob)
+        self.assertIn("revision clouds", blob)
+
+  def test_inspect_image_gated_by_vision_models(self):
+    src = (ROOT / "serve.py").read_text()
+    self.assertIn("VISION_MODELS", src)
+    self.assertIn("MODEL_SUPPORTS_VISION", src)
+    self.assertIn(
+        'ENABLE_IMAGE_READ = _env_flag("ENABLE_IMAGE_READ", "1") and MODEL_SUPPORTS_VISION',
+        src,
+    )
+    self.assertIn("if allow_image_read:", src)
+    self.assertIn("base_tools.append(IMAGE_TOOL)", src)
+    self.assertIn('if not self.allow_image_read:', src)
+    self.assertIn('return "error: inspect_image is disabled"', src)
+    self.assertEqual(
+        serve.VISION_MODELS,
+        ("gemini", "claude", "gpt-4", "gpt-5", "gpt-6"),
+    )
+
   def test_prompts_do_not_name_competition_tasks(self):
     blob = "\n".join((
         prompts.BASELINE_SYSTEM,
@@ -159,6 +219,7 @@ class PromptAndConfigInvariantTests(unittest.TestCase):
         prompts.PLANNER_SYSTEM,
         prompts.VERIFIER_SYSTEM,
         prompts.SUMMARY_PROMPT,
+        (ROOT / "README.md").read_text(),
     )).lower()
     for name in TASK_NAME_FRAGMENTS:
       with self.subTest(name=name):
@@ -184,6 +245,9 @@ class PromptAndConfigInvariantTests(unittest.TestCase):
     self.assertIn("ENABLE_WARM_GATE", readme)
     self.assertIn("ENABLE_PLANNER=0", readme)
     self.assertIn("ENABLE_VERIFIER=0", readme)
+    self.assertIn("feasibility-first", readme)
+    self.assertIn("unit-consistency", readme)
+    self.assertIn("re-opens and re-parses", readme)
 
 
 if __name__ == "__main__":
